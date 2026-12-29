@@ -1,0 +1,31 @@
+{
+  "assessment_criteria": {
+    "analytics_pipeline": true,
+    "ci_cd_pipeline": true,
+    "dead_letter_queue": true,
+    "delivery_tracking": true,
+    "dnd_compliance": true,
+    "event_driven_architecture": true,
+    "frequency_capping": true,
+    "load_testing": true,
+    "multi_channel_delivery": true,
+    "template_engine": true,
+    "user_preferences": true
+  },
+  "duration_days": 15,
+  "github_repo_url": "https://github.com/ZethetaInternOrg/493560d-thedev15",
+  "intern_email": "ayomide1precious2004@gmail.com",
+  "intern_name": "Precious Adebayo Akinloye",
+  "project_code": "BE-6B",
+  "project_title": "Event-Driven Notification Engine with Multi-Channel Delivery",
+  "submission_type": "github",
+  "tech_stack": [
+    "TypeScript",
+    "Node.js",
+    "PostgreSQL",
+    "Redis",
+    "Kafka",
+    "RabbitMQ",
+    "Docker"
+  ]
+}

@@ -1,0 +1,5 @@
+services:
+  test:
+    build: { context: ., target: build }
+    environment: { NODE_ENV: test }
+    command: sh -c "npm test && npm run simulate -- 200"
