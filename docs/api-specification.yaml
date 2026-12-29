@@ -1,0 +1,57 @@
+openapi: 3.0.3
+info: { title: Event-Driven Notification Engine API, version: 1.0.0 }
+servers: [{ url: http://localhost:3000 }]
+paths:
+  /health:
+    get: { summary: Health + provider circuit states, responses: { '200': { description: OK } } }
+  /metrics:
+    get: { summary: Prometheus metrics, responses: { '200': { description: text/plain metrics } } }
+  /api/v1/events:
+    post:
+      summary: Ingest a financial event (202 Accepted)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [event_type, event_id, source_system, timestamp, user_id, payload]
+              properties:
+                event_type: { type: string, example: RISK-001 }
+                event_id: { type: string, example: EVT-2026-12-28-MC-1 }
+                source_system: { type: string, example: margin_engine }
+                timestamp: { type: string, format: date-time }
+                priority: { type: integer, minimum: 1, maximum: 5 }
+                user_id: { type: string }
+                payload: { type: object, example: { shortfall_amount: 125000, deadline: '2026-12-28T06:00:00Z' } }
+                idempotency_key: { type: string }
+      responses:
+        '202': { description: Created, content: { application/json: { schema: { type: object, properties: { notification_id: { type: string }, event_id: { type: string }, status: { type: string }, channels_targeted: { type: array, items: { type: string } }, estimated_delivery_ms: { type: integer } } } } } }
+        '422': { description: VALIDATION_FAILED with details[] }
+  /api/v1/users:
+    post: { summary: Create/upsert user, responses: { '201': { description: User (PII masked) } } }
+  /api/v1/users/{userId}/preferences:
+    get: { summary: Preferences incl. regulatory overrides, parameters: [{ name: userId, in: path, required: true, schema: { type: string } }], responses: { '200': { description: OK } } }
+    put: { summary: Update category preferences, parameters: [{ name: userId, in: path, required: true, schema: { type: string } }], responses: { '200': { description: Updated + warnings } } }
+  /api/v1/users/{userId}/consent:
+    post: { summary: Record opt-in/opt-out, parameters: [{ name: userId, in: path, required: true, schema: { type: string } }], responses: { '201': { description: Consent record } } }
+  /api/v1/users/{userId}:
+    delete: { summary: Right-to-erasure anonymisation, parameters: [{ name: userId, in: path, required: true, schema: { type: string } }], responses: { '200': { description: OK } } }
+  /api/v1/notifications/{notificationId}:
+    get: { summary: Status, rendered content, state history, compliance audit, parameters: [{ name: notificationId, in: path, required: true, schema: { type: string } }], responses: { '200': { description: OK }, '404': { description: Not found } } }
+  /api/v1/notifications/preview:
+    post: { summary: Preview rendered notification per channel before opt-in, responses: { '200': { description: Previews } } }
+  /api/v1/analytics/delivery-rates:
+    get: { summary: Delivery/read/CTR, by channel+priority, caps, DND, cost, responses: { '200': { description: OK } } }
+  /api/v1/dlq:
+    get: { summary: List DLQ entries (?reason= filter), responses: { '200': { description: OK } } }
+  /api/v1/dlq/{id}/retry:
+    post: { summary: Manually retry DLQ entry, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { '200': { description: Resolved entry } } }
+  /api/v1/dlq/{id}/discard:
+    post: { summary: Discard DLQ entry, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { '200': { description: Resolved entry } } }
+  /api/v1/webhooks/dlr:
+    post: { summary: Provider delivery receipt callback, responses: { '200': { description: Received } } }
+  /api/v1/event-types:
+    get: { summary: 25-event taxonomy, responses: { '200': { description: OK } } }
+  /api/v1/templates:
+    get: { summary: Template registry, responses: { '200': { description: OK } } }
